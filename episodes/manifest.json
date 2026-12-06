@@ -1,0 +1,16 @@
+{
+  "name": "episodes",
+  "description": "List the seasons of a series in the configured user's Jellyfin library, or the episodes of one season. Use it when the user asks for an episode by its season and episode number, or asks which seasons or episodes a series has. Pass series_id, the item_id of a series from search or latest. Without season, it returns the episode count for each season number, with the season's name when Jellyfin has one; episodes with no season number are counted in one entry without a season. With season, it returns that season's episodes in order, each with its item_id, title, season and episode numbers and, if the user started it, how far they got. Jellyfin can put specials that air during a season into that season's list, so pick an episode by both its season and episode numbers. Jellyfin's placeholders for episodes that are not in the library are left out everywhere, so an empty list means the library has no episodes for that season. Pass an episode's item_id to play to watch it.",
+  "entrypoint": "run.py",
+  "async": false,
+  "parameters": {
+    "series_id": {
+      "type": "string",
+      "description": "Jellyfin item_id of a series, taken from the output of search or latest."
+    },
+    "season": {
+      "type": "integer",
+      "description": "Optional season number, usually 0 for specials. Given, the tool returns that season's episodes; left out, it returns every season with its episode count."
+    }
+  }
+}

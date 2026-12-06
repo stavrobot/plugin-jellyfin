@@ -1,12 +1,12 @@
 {
   "name": "play",
-  "description": "Start playing a title on the TV and resume it from where the user stopped. Pass item_id, which you get by running search first and passing back the item_id it returned (continue_watching and latest return item_ids too). A movie or an episode starts as it is; a series starts its next unwatched episode for the user. The Jellyfin app must be open on the TV. Use control to pause, resume, or stop afterwards.",
+  "description": "Start playing a title on the TV and resume it from where the user stopped. Pass an item_id returned by search, continue_watching, latest, or episodes. A movie or an episode starts as it is; a series starts its next unwatched episode for the user. The Jellyfin app must be open on the TV. Use control to pause, resume, or stop afterwards.",
   "entrypoint": "run.py",
   "async": false,
   "parameters": {
     "item_id": {
       "type": "string",
-      "description": "Jellyfin item_id of the movie, episode, or series to play, taken from the output of search, continue_watching, or latest."
+      "description": "Jellyfin item_id of the movie, episode, or series to play, taken from the output of search, continue_watching, latest, or episodes."
     },
     "device_id": {
       "type": "string",

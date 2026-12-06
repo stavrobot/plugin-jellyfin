@@ -40,7 +40,8 @@ If no session meets them, the plugin sends nothing. If more than one session mee
 
 ## Tools
 
-- `search`: finds movies, series and episodes in your library by title.
+- `search`: finds movies, series and episodes in your library by title. Each item matches on its own title, so a series search finds the series, not its episodes.
+- `episodes`: lists the seasons of a series, or the episodes of one season, so you can pick an episode by its number.
 - `continue_watching`: lists what you started and did not finish, and the next episode of each series you watch.
 - `latest`: lists what was recently added to your library.
 - `play`: starts a movie, an episode or a series on the TV. For a series, it plays your next episode. It starts from your saved position. The Jellyfin app must be open on the TV.
