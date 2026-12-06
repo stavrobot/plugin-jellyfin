@@ -1,0 +1,12 @@
+{
+  "name": "search",
+  "description": "Search the configured user's Jellyfin library by title for movies, series and episodes, and return up to 10 matches with their item id, name, type, year and, for episodes, the series name and season and episode numbers. Use it whenever the user names a title or asks what is in the library, and before play, which needs an item id from here. Searching a series name returns both the series and its episodes.",
+  "entrypoint": "run.py",
+  "async": false,
+  "parameters": {
+    "query": {
+      "type": "string",
+      "description": "What to look for: a movie or series title, or an episode title."
+    }
+  }
+}

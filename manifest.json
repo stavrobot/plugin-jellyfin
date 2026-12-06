@@ -1,0 +1,27 @@
+{
+  "name": "jellyfin",
+  "description": "A plugin for the Jellyfin media server.",
+  "summary": "Browse your media library and play titles on a TV",
+  "config": {
+    "server_url": {
+      "description": "URL of your Jellyfin server, e.g. http://192.168.1.10:8096",
+      "required": true,
+      "type": "text"
+    },
+    "api_key": {
+      "description": "Jellyfin API key. Create one in the Jellyfin dashboard under Administration, API Keys.",
+      "required": true,
+      "type": "secret"
+    },
+    "user": {
+      "description": "Jellyfin username whose library and devices the plugin may use.",
+      "required": true,
+      "type": "text"
+    },
+    "device_ids": {
+      "description": "Comma-separated Jellyfin DeviceIds of the devices allowed to receive play and control commands, usually one TV. Run list_devices to see them. Leave empty until you have the list.",
+      "required": false,
+      "type": "text"
+    }
+  }
+}

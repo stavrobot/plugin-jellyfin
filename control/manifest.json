@@ -1,0 +1,16 @@
+{
+  "name": "control",
+  "description": "Pause, resume, or stop whatever is playing on the TV. The Jellyfin app must be open on the TV. Use play to start a title first.",
+  "entrypoint": "run.py",
+  "async": false,
+  "parameters": {
+    "command": {
+      "type": "string",
+      "description": "One of: pause, resume, stop."
+    },
+    "device_id": {
+      "type": "string",
+      "description": "Optional DeviceId of the device to control, taken from list_devices. Needed only when more than one allowed device is connected; the user has to say which one they mean."
+    }
+  }
+}

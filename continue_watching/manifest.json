@@ -1,0 +1,7 @@
+{
+  "name": "continue_watching",
+  "description": "List what the configured user is in the middle of watching on Jellyfin. Use it to answer 'what was I watching', 'continue watching' or 'what's next'. Returns two lists: in_progress, the movies and episodes that were started but not finished, each with the position playback stopped at, and next_up, the next unwatched episode of each series. Pass the item id of an entry to play to resume or start it.",
+  "entrypoint": "run.py",
+  "async": false,
+  "parameters": {}
+}

@@ -1,0 +1,7 @@
+{
+  "name": "list_devices",
+  "description": "List the devices where the configured Jellyfin user has an open session. For each device it gives the device name, client and version, DeviceId, whether the device supports remote control, whether the DeviceId is in the plugin's device_ids setting, and the title it is playing if any. Use it to find the DeviceIds to put in device_ids. It only reads from the server and sends nothing to the devices.",
+  "entrypoint": "run.py",
+  "async": false,
+  "parameters": {}
+}

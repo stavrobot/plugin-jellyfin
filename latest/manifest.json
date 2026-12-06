@@ -1,0 +1,7 @@
+{
+  "name": "latest",
+  "description": "List the movies and series most recently added to the configured user's Jellyfin library, newest first. Use it to answer 'what's new' or 'what was added lately'. Newly added episodes are listed once per series, as the series, except that an episode appears on its own when it is the only recently added one in its series. Pass the item id of an entry to play to watch it: a series starts its next unwatched episode, and an episode listed on its own starts that episode.",
+  "entrypoint": "run.py",
+  "async": false,
+  "parameters": {}
+}
