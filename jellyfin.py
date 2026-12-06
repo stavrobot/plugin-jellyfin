@@ -13,7 +13,8 @@ import json
 import sys
 from pathlib import Path
 from typing import Any
-from urllib.parse import urlencode, urlsplit
+from urllib.error import HTTPError
+from urllib.parse import quote, urlencode, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 # Resolved from this file rather than from the working directory, so the module
@@ -119,6 +120,28 @@ def get_device_ids() -> list[str]:
     return [device_id.strip() for device_id in raw.split(",") if device_id.strip()]
 
 
+def get_item(item_id: str) -> dict[str, Any]:
+    """Return the item as the configured user sees it, so its watch progress is that user's."""
+    # The user is looked up outside the error handling below, which blames the
+    # item id; a failed user lookup has nothing to do with the item.
+    user_id = get_user_id()
+    try:
+        return request(
+            "GET",
+            f"/Items/{quote(item_id, safe='')}",
+            {"userId": user_id},
+        )
+    except HTTPError as error:
+        # Without this the caller would only get a bare "HTTP Error 404" with
+        # no hint that the item_id is what is wrong, and that is the most
+        # likely mistake: an id invented by the caller instead of one returned
+        # by search.
+        fail(
+            f"Jellyfin returned HTTP {error.code} for item_id {item_id!r}. "
+            "Run search first and pass the item_id it returned."
+        )
+
+
 def describe_session(session: dict[str, Any]) -> str:
     """Describe a session by the details that tell one device from another."""
     return (
@@ -200,6 +223,55 @@ def format_duration(ticks: int) -> str:
     if hours:
         return f"{hours} h {minutes} min"
     return f"{minutes} min"
+
+
+def parse_time(value: Any, field_name: str) -> int:
+    """Turn a time written as minutes:seconds or hours:minutes:seconds into ticks.
+
+    A plain number of minutes or seconds is refused on purpose. When someone
+    writes "30" for a film it is not settled whether they mean half a minute
+    or half an hour, and guessing wrong would start the film far from where
+    the user asked. Two parts always mean minutes:seconds, so "30:00" is thirty
+    minutes and "90:00" is allowed, while a leading part is the only one that
+    may be 60 or more: "1:65:00" is refused because it reads like a typo of
+    "2:05:00" rather than a time anyone would write on purpose.
+    """
+    # The value is not assumed to be a string: the plugin runner only checks
+    # that parameters match the types declared in the manifest, so a model can
+    # still send a number, and its repr below says what arrived.
+    parts = value.strip().split(":") if isinstance(value, str) else []
+    # Each part is capped at three digits, which still allows 999 hours. Longer
+    # strings could exceed Jellyfin's 64-bit tick count and reach the server
+    # unchecked when the item has no known run time.
+    is_short_digits = all(
+        part.isascii() and part.isdigit() and len(part) <= 3 for part in parts
+    )
+    if len(parts) in (2, 3) and is_short_digits:
+        minutes = int(parts[-2])
+        seconds = int(parts[-1])
+        if seconds < 60 and (len(parts) == 2 or minutes < 60):
+            hours = int(parts[0]) if len(parts) == 3 else 0
+            return ((hours * 60 + minutes) * 60 + seconds) * TICKS_PER_SECOND
+    fail(
+        f"{field_name} {value!r} is not a time. "
+        "Write it as minutes:seconds, for example 30:00, "
+        "or hours:minutes:seconds, for example 1:05:00. "
+        "Seconds must be below 60, and so must the minutes in hours:minutes:seconds."
+    )
+
+
+def format_time(ticks: int) -> str:
+    """Write a tick count as the exact time parse_time accepts, down to whole seconds.
+
+    format_duration is not used for a position that was asked for: it cuts to
+    whole minutes, so a request for 1:05:30 would come back as "1 h 5 min" and
+    read as if half a minute had gone missing.
+    """
+    hours, seconds = divmod(ticks // TICKS_PER_SECOND, 3600)
+    minutes, seconds = divmod(seconds, 60)
+    if hours:
+        return f"{hours}:{minutes:02d}:{seconds:02d}"
+    return f"{minutes}:{seconds:02d}"
 
 
 def describe_item(item: dict[str, Any]) -> dict[str, Any]:

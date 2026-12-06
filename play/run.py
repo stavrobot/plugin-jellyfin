@@ -7,8 +7,6 @@ import json
 import sys
 from pathlib import Path
 from typing import Any
-from urllib.error import HTTPError
-from urllib.parse import quote
 
 # The shared module lives at the plugin root, one level above this tool.
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -31,7 +29,7 @@ def main() -> None:
             "item_id is required. Run search first and pass the item_id it returned."
         )
 
-    item = get_item(item_id)
+    item = jellyfin.get_item(item_id)
 
     if item["Type"] == "Series":
         # The series id is never sent to the device: given a Series, the server
@@ -44,36 +42,21 @@ def main() -> None:
             "It only plays movies, episodes, and series; search for one of those and pass its item_id."
         )
 
+    # A start_time is checked against the episode rather than the series, so
+    # that it describes the episode the user will actually see.
+    start_position_ticks = start_position(item, params.get("start_time"))
+
     # The device is selected only once everything to be played is known, so
     # that the check that the TV is on and reachable sits right before the
     # command and the window for the session to change is as short as possible.
     session = jellyfin.select_target_session(params.get("device_id"))
-    play(session["Id"], item)
-    json.dump(
-        {"device": session["DeviceName"], **jellyfin.describe_item(item)}, sys.stdout
-    )
-
-
-def get_item(item_id: str) -> dict[str, Any]:
-    """Return the item as the configured user sees it, so its watch progress is that user's."""
-    # The user is looked up outside the error handling below, which blames the
-    # item id; a failed user lookup has nothing to do with the item.
-    user_id = jellyfin.get_user_id()
-    try:
-        return jellyfin.request(
-            "GET",
-            f"/Items/{quote(item_id, safe='')}",
-            {"userId": user_id},
-        )
-    except HTTPError as error:
-        # Without this the caller would only get a bare "HTTP Error 404" with
-        # no hint that the item_id is what is wrong, and that is the most
-        # likely mistake: an id invented by the caller instead of one returned
-        # by search.
-        jellyfin.fail(
-            f"Jellyfin returned HTTP {error.code} for item_id {item_id!r}. "
-            "Run search first and pass the item_id it returned."
-        )
+    play(session["Id"], item, start_position_ticks)
+    result = {"device": session["DeviceName"], **jellyfin.describe_item(item)}
+    # A start position is reported only when one was asked for. Without one, the
+    # saved position in resume_position already says where playback starts.
+    if start_position_ticks is not None:
+        result["start_position"] = jellyfin.format_time(start_position_ticks)
+    json.dump(result, sys.stdout)
 
 
 def next_episode(series: dict[str, Any]) -> dict[str, Any]:
@@ -101,18 +84,44 @@ def next_episode(series: dict[str, Any]) -> dict[str, Any]:
     return episodes[0]
 
 
-def play(session_id: str, item: dict[str, Any]) -> None:
-    """Tell the device to start the item now, resuming it from where the user stopped."""
+def play(
+    session_id: str, item: dict[str, Any], start_position_ticks: int | None
+) -> None:
+    """Tell the device to start the item now, from start_position_ticks or from where the user stopped.
+
+    A start time of 0 is sent like any other. The user explicitly asked for the
+    beginning, and a command without a position may be applied by the TV app
+    with its own resume behaviour instead (unverified).
+    """
     query = {"playCommand": "PlayNow", "itemIds": item["Id"]}
 
-    position_ticks = resume_position_ticks(item)
+    has_start_time = start_position_ticks is not None
+    if not has_start_time:
+        start_position_ticks = resume_position_ticks(item)
     # Without progress the position is left out rather than sent as zero. The
     # server starts from the beginning either way, so there is no reason to
     # send a value.
-    if position_ticks:
-        query["startPositionTicks"] = str(position_ticks)
-
+    if has_start_time or start_position_ticks:
+        query["startPositionTicks"] = str(start_position_ticks)
     jellyfin.request("POST", f"/Sessions/{session_id}/Playing", query)
+
+
+def start_position(item: dict[str, Any], start_time: Any) -> int | None:
+    """Return where in the item playback should start, or None to use the saved position."""
+    if start_time is None:
+        return None
+    position_ticks = jellyfin.parse_time(start_time, "start_time")
+
+    run_time_ticks = item.get("RunTimeTicks") or 0
+    # Some items, such as live streams, have no run time. There is nothing to
+    # check the position against then, so it is sent as it is.
+    if run_time_ticks and position_ticks >= run_time_ticks:
+        jellyfin.fail(
+            f"start_time {jellyfin.format_time(position_ticks)} is at or past the end of {item['Name']}, "
+            f"which runs for {jellyfin.format_time(run_time_ticks)}. "
+            "Pass an earlier start_time, or leave it out to resume from the saved position."
+        )
+    return position_ticks
 
 
 def resume_position_ticks(item: dict[str, Any]) -> int:

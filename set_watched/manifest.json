@@ -1,0 +1,20 @@
+{
+  "name": "set_watched",
+  "description": "Mark a movie, an episode, a season or a whole series as watched or unwatched for the user. Pass the item_id from search. For a season, pass the item_id of the series and its season number as season; that marks every episode of that season. For a series, pass the series' item_id; that marks every episode. This only changes the user's watched state. It sends no playback command to any device, although open Jellyfin apps may refresh to show the new state.",
+  "entrypoint": "run.py",
+  "async": false,
+  "parameters": {
+    "item_id": {
+      "type": "string",
+      "description": "Jellyfin item_id of the movie, episode, season or series to mark, taken from the output of search, continue_watching, latest, or episodes. When season is given, this must be the item_id of the series."
+    },
+    "watched": {
+      "type": "boolean",
+      "description": "true to mark the item as watched, false to mark it as unwatched."
+    },
+    "season": {
+      "type": "integer",
+      "description": "Season number to mark, when item_id is a series. Leave it out to mark the whole series or a single item."
+    }
+  }
+}

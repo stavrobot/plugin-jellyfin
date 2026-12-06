@@ -1,12 +1,16 @@
 {
   "name": "control",
-  "description": "Pause, resume, or stop whatever is playing on the TV. The Jellyfin app must be open on the TV. Use play to start a title first.",
+  "description": "Pause, resume, or stop whatever is playing on the TV, or seek to an exact time in it. The Jellyfin app must be open on the TV. Use play to start a title first. Seeking is to an exact position only: relative seeks such as 5 minutes forward are not supported, because the TV's reported playback position can be stale. Do not work out an exact time from it; ask the user for the time to jump to.",
   "entrypoint": "run.py",
   "async": false,
   "parameters": {
     "command": {
       "type": "string",
-      "description": "One of: pause, resume, stop."
+      "description": "One of: pause, resume, stop, seek. seek needs position and jumps to that exact time in what is playing; the others must be called without position."
+    },
+    "position": {
+      "type": "string",
+      "description": "The exact time to jump to, needed only by seek. Write it as minutes:seconds, for example 30:00 for 30 minutes in, or hours:minutes:seconds, for example 1:05:00. Seconds must be below 60, and so must the minutes in hours:minutes:seconds. Only an exact time is supported: do not pass a relative amount such as 5 minutes forward, and do not add one to the TV's reported position, which can be stale."
     },
     "device_id": {
       "type": "string",

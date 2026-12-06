@@ -1,6 +1,6 @@
 # plugin-jellyfin
 
-A Stavrobot plugin for Jellyfin. Ask Stavrobot to play a show or movie on your TV, and it resumes from where you stopped. It can also tell you what you were watching, what is new in your library, and pause, resume or stop playback.
+A Stavrobot plugin for Jellyfin. Ask Stavrobot to play a show or movie on your TV, and it resumes from where you stopped. It can also start from a time you give, tell you what you were watching and what is new in your library, pause, resume, stop or jump within playback, and mark a movie, an episode, a season or a whole series as watched or unwatched.
 
 ## Before you install
 
@@ -44,6 +44,7 @@ If no session meets them, the plugin sends nothing. If more than one session mee
 - `episodes`: lists the seasons of a series, or the episodes of one season, so you can pick an episode by its number.
 - `continue_watching`: lists what you started and did not finish, and the next episode of each series you watch.
 - `latest`: lists what was recently added to your library.
-- `play`: starts a movie, an episode or a series on the TV. For a series, it plays your next episode. It starts from your saved position. The Jellyfin app must be open on the TV.
-- `control`: pauses, resumes or stops playback on the TV.
+- `play`: starts a movie, an episode or a series on the TV. For a series, it plays your next episode. It starts from your saved position, or from a time you give, such as 30 minutes in. The Jellyfin app must be open on the TV.
+- `control`: pauses, resumes or stops playback on the TV, or jumps to a time you give in what is playing.
+- `set_watched`: marks a movie, an episode, a season or a series as watched or unwatched for you. It sends no commands to any device.
 - `list_devices`: lists your open Jellyfin sessions and their DeviceIds. It only reads, and it sends nothing to any device.
