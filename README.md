@@ -44,7 +44,7 @@ If no session meets them, the plugin sends nothing. If more than one session mee
 - `episodes`: lists the seasons of a series, or the episodes of one season, so you can pick an episode by its number.
 - `continue_watching`: lists what you started and did not finish, and the next episode of each series you watch.
 - `latest`: lists what was recently added to your library.
-- `play`: starts a movie, an episode or a series on the TV. For a series, it plays your next episode. It starts from your saved position, or from a time you give, such as 30 minutes in. The Jellyfin app must be open on the TV.
+- `play`: starts a movie, an episode or a series on the TV. It stops anything already playing first. For a series, it plays your next episode. It starts from your saved position, or from a time you give, such as 30 minutes in. The Jellyfin app must be open on the TV.
 - `control`: pauses, resumes or stops playback on the TV, or jumps to a time you give in what is playing.
 - `set_watched`: marks a movie, an episode, a season or a series as watched or unwatched for you. It sends no commands to any device.
 - `list_devices`: lists your open Jellyfin sessions and their DeviceIds. It only reads, and it sends nothing to any device.

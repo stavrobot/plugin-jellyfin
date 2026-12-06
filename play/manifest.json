@@ -1,6 +1,6 @@
 {
   "name": "play",
-  "description": "Start playing a title on the TV and resume it from where the user stopped, or from a start time the user gives. Pass an item_id returned by search, continue_watching, latest, or episodes. A movie or an episode starts as it is; a series starts its next unwatched episode for the user. start_time is optional: give it only when the user names a point to start from, written as minutes:seconds (30:00 means 30 minutes) or hours:minutes:seconds (1:05:00). It replaces the saved position, and 0:00 starts from the beginning. The Jellyfin app must be open on the TV. Use control to pause, resume, or stop afterwards.",
+  "description": "Start playing a title on the TV and resume it from where the user stopped, or from a start time the user gives. Pass an item_id returned by search, continue_watching, latest, or episodes. A movie or an episode starts as it is; a series starts its next unwatched episode for the user. start_time is optional: give it only when the user names a point to start from, written as minutes:seconds (30:00 means 30 minutes) or hours:minutes:seconds (1:05:00). It replaces the saved position, and 0:00 starts from the beginning. If something is already playing, play stops it first and waits for the TV to report that it has stopped. The Jellyfin app must be open on the TV. Use control to pause, resume, or stop afterwards.",
   "entrypoint": "run.py",
   "async": false,
   "parameters": {
